@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CardTemplateApp());
+
+class CardTemplateApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Card Template Creator',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: TemplateSelectionScreen(),
+    );
+  }
+}
+
+class TemplateSelectionScreen extends StatelessWidget {
+  final List<Template> templates = [
+    Template(
+      id: 1,
+      name: 'Business Card',
+      description: 'Simple professional business card',
+      builder: (context, data) => BusinessCardTemplate(data: data),
+    ),
+    Template(
+      id: 2,
+      name: 'Greeting Card',
+      description: 'Nice greeting card for friends',
+      builder: (context, data) => GreetingCardTemplate(data: data),
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Select a Template')),
+      body: ListView.builder(
+        itemCount: templates.length,
+        itemBuilder: (context, index) {
+          final template = templates[index];
+          return ListTile(
+            title: Text(template.name),
+            subtitle: Text(template.description),
+            trailing: const Icon(Icons.arrow_forward),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => TemplateEditorScreen(template: template),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class Template {
+  final int id;
+  final String name;
+  final String description;
+  final Widget Function(BuildContext, TemplateData) builder;
+
+  Template({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.builder,
+  });
+}
+
+class TemplateData {
+  String line1;
+  String line2;
+  String line3;
+
+  TemplateData({
+    this.line1 = '',
+    this.line2 = '',
+    this.line3 = '',
+  });
+}
+
+class TemplateEditorScreen extends StatefulWidget {
+  final Template template;
+
+  const TemplateEditorScreen({required this.template});
+
+  @override
+  _TemplateEditorScreenState createState() => _TemplateEditorScreenState();
+}
+
+class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
+  TemplateData data = TemplateData();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Edit ${widget.template.name}'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.visibility),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PreviewScreen(template: widget.template, data: data),
+                ),
+              );
+            },
+            tooltip: 'Preview',
+          )
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              decoration: const InputDecoration(labelText: 'Line 1'),
+              onChanged: (val) => setState(() => data.line1 = val),
+            ),
+            TextField(
+              decoration: const InputDecoration(labelText: 'Line 2'),
+              onChanged: (val) => setState(() => data.line2 = val),
+            ),
+            TextField(
+              decoration: const InputDecoration(labelText: 'Line 3'),
+              onChanged: (val) => setState(() => data.line3 = val),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PreviewScreen extends StatelessWidget {
+  final Template template;
+  final TemplateData data;
+
+  const PreviewScreen({required this.template, required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${template.name} Preview'),
+      ),
+      body: Center(
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.blueAccent),
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white,
+          ),
+          child: template.builder(context, data),
+        ),
+      ),
+    );
+  }
+}
+
+
+class BusinessCardTemplate extends StatelessWidget {
+  final TemplateData data;
+
+  const BusinessCardTemplate({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 350,
+      height: 200,
+      child: Card(
+        color: Colors.lightBlue[50],
+        elevation: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                data.line1.isEmpty ? 'Your Name' : data.line1,
+                style: const TextStyle(
+                    fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                data.line2.isEmpty ? 'Your Position' : data.line2,
+                style: const TextStyle(fontSize: 18, color: Colors.black54),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                data.line3.isEmpty ? 'your.email@example.com' : data.line3,
+                style: const TextStyle(fontSize: 16, color: Colors.blueAccent),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class GreetingCardTemplate extends StatelessWidget {
+  final TemplateData data;
+
+  const GreetingCardTemplate({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 350,
+      height: 250,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Colors.pinkAccent, Colors.orangeAccent],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 8,
+              offset: Offset(4, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              data.line1.isEmpty ? 'Happy Birthday!' : data.line1,
+              style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      blurRadius: 3,
+                      color: Colors.black54,
+                      offset: Offset(1, 1),
+                    )
+                  ]),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              data.line2.isEmpty ? 'Wishing you all the best.' : data.line2,
+              style: const TextStyle(fontSize: 20, color: Colors.white70),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              data.line3.isEmpty ? 'From, Your Friend' : data.line3,
+              style: const TextStyle(fontSize: 18, fontStyle: FontStyle.italic, color: Colors.white70),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
